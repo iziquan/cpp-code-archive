@@ -215,9 +215,3 @@ int main() {
     cout << ans;
 }
 
-
-
-
-
-
-//thuật toán tham lam, vét cạn
