@@ -211,7 +211,7 @@ void main6() {
 
 /*
 ? Staircase
-? một chiếc cầu thang có N bậc. mỗi bước bạn được phép bước lên tối đa K bước
+? một chiếc cầu thang có N bậc. mỗi bước bạn đc phép bước lên tối đa K bước
 ? hỏi có tất cả bao nhiêu cách bước để đi hết cấu thang? (tổng số bước đúng bằng N)
 
 & input:
@@ -270,33 +270,174 @@ void main8() {
 //! 52
 
 /*
-? Strictly Increasing Subsequence – LIS
+? dãy con tăng nghiêm ngặt
 ? cho mảng số nguyên A[] gồm N phần tử,
 ? hãy tìm dãy con (ko nhất thiết các pt phải liên tiếp) tăng chặt dài nhất trong mảng A
 
 & input:
-14
-128 104 53 876 660 961 754 775 290 231 224 915 392 994
+6
+3 1 2 5 4 6
 */
 
-// F[i] độ dài của dãy con, tăng dài nhất kết thúc tại chỉ số i
 
-int main() {
+void main9() {
     int n; cin >> n;
     int a[n];
     for (int &x : a) cin >> x;
 
-    int f[n];
+    int f[n]; // f[i] lưu độ dài dãy con tăng nghiêm ngặt dài nhất kết thúc tại vị trí i
+
     for (int i = 0; i < n; i++) {
-        f[i] = 1;
+        f[i] = 1; // giả sử ban đầu mỗi pt chỉ tạo thành một dãy con riêng biệt nên độ dài là 1
+
+        //duyệt các pt trước i
         for (int j = 0; j < i; j++) {
-            if(a[i] > a[j]) {
-                f[i] = max(f[i], f[j] + 1);
+            if (a[i] > a[j]) {
+                f[i] = max(f[i], f[j] + 1); 
+                // do có nhiều vị trí j thỏa dk nên phải dùng max
+                // nếu gặp các số bé hơn a[i] thì cập nhật +1 độ dài
+                // f[i]: độ dài tốt nhất hiện tại
+                // f[j] + 1: độ dài nếu nối a[i] vào dãy con kết thúc tại j
             }
         }
     }
-    cout << *max_element(f, f+n) << endl;
+    cout << *max_element(f, f+n) << endl; //in ra độ dài lớn nhất đã lưu đc
 }
 
 
-//1h4
+// --------------------------------------------------------------------------
+//! 1h4   
+
+/*
+? tổng lớn nhất của dãy con tăng dần, cho dãy số A[] gồm N số
+? nhiệm vụ tìm tổng lớn nhất của dãy con đc sắp theo thứ tự tăng dần 
+
+vd các dãy A[]:
+dãy A[] = {1, 101, 2, 3, 100, 4, 5} ta có kết quả là 106 = 1 + 2 + 3 + 100
+dãy A[] = {10, 7, 5} ta có kết quả là 10
+dãy A[] = {1, 2 , 3, 5} ta có kết quả là 11
+*/
+//* gần giống cách làm bài trên
+
+void main10() {
+    int n; cin >> n;
+    int a[n];
+    for (int &x : a) cin >> x;
+
+    ll f[n]; 
+
+    for (int i = 0; i < n; i++) {
+        f[i] = a[i]; //lưu tổng của dãy đến i
+
+        for (int j = 0; j < i; j++) {
+            if (a[i] > a[j]) {
+                f[i] = max(f[i], f[j] + a[i]);
+            }
+        }
+    }
+    cout << *max_element(f, f+n) << endl; 
+}
+
+
+// --------------------------------------------------------------------------
+//! 1h18
+
+/*
+? cho mảng A[] gồm N phần tử, hãy tính tổng lớn nhất của dãy con trong mảng
+? với điều kiện trong dãy con này ko đc có 2 pt nằm liền kề nhau
+
+& input:
+6
+3 2 7 10 12 7
+*/
+
+/*
+* Khi xét phần tử a[i], ta có hai trường hợp:
+    Trường hợp 1: ko chọn a[i]
+        nếu ko chọn a[i], tổng lớn nhất vẫn là tổng tốt nhất khi xét từ a[1] đến a[i-1]
+        f[i] = f[i-1]
+
+    Trường hợp 2: Chọn a[i]
+        nếu chọn a[i], ta ko đc chọn a[i-1] vì hai phần tử này liền kề nhau
+        do đó, ta chỉ có thể lấy tổng lớn nhất đến phần tử i-2, sau đó cộng thêm a[i]
+        f[i] = f[i-2] + a[i]
+*/
+
+int main() {
+    int n; cin >> n;
+    int a[n+1];
+
+    for (int i = 1; i <= n; i++) { //chỉ số từ 1
+        cin >> a[i];
+    }
+
+    ll f[n+1] = {0}; //f[i] lưu tổng lớn nhất có thể đạt được khi xét i phần tử đầu tiên
+    f[1] = a[1]; //pt đầu tiên nên tổng lớn nahát chính là a[1]
+
+    for (int i = 2; i <= n; i++) { //duyệt từ 2
+        f[i] = max(f[i-1], f[i-2] + a[i]); //tìm phương án lớn nhất, xem xét có chọn chọn a[i] ko
+    }
+
+    // tổng lớn nhất có thể đạt được sau khi xét toàn bộ N phần tử 
+    cout << f[n] << endl;
+}
+
+
+// --------------------------------------------------------------------------
+//! 1h28
+
+/*
+? coin problem
+? ngân hàng xyz hiện có N tờ tiền có mệnh giá khác nhau được lưu vào mảng C[]
+? hãy tìm cách đổi số tiền là S, sao cho số tiền cần dùng là ít nhất
+? được sử dụng một mệnh giá ko giới hạn số lần
+
+& input:
+- N và S
+- các mệnh giá
+
+3 10
+4 5 8
+
+& output:
+2 coin -> từ dp[10] của cách đổi 2 coin mệnh giá 5 + 5
+*/
+
+// dp[i] là số coin ít nhất để tạo ra số tiền i
+// bài toán yêu cầu tìm dp[s]
+int dp[1000001];
+
+int main() {
+    int n, s; 
+    cin >> n >> s;
+
+    int coin[n];
+    for (int i = 0; i < n; i++) {
+        cin >> coin[n];
+    }
+
+    dp[0] = 0; //bài toán con nhỏ nhất (đổi 0 đồng thì cần 0 đồng xu)
+
+    for (int i = 1; i <= s; i++) { //duyệt các lượng tiền 1->s
+        dp[i] = INT_MAX;
+        for (int c : coin) { //duyệt các đồng coin
+            if (i >= c) {
+                // kq mới = min(kq cũ, kq bài toán nhỏ + 1)
+                dp[i] = min(dp[i], dp[i - c] + 1); //chọn số coin nhỏ nhất
+                
+                // dp[i]: số đồng xu ít nhất hiện tại để đổi số tiền i
+                // c: mệnh giá đồng xu đang xét
+                // i - c: số tiền còn lại sau khi lấy một đồng xu c
+                // dp[i - c]: số đồng xu ít nhất để đổi phần tiền còn lại
+                // + 1: vì ta vừa lấy thêm một đồng xu mệnh giá c
+            }
+        }
+    }
+
+    if (dp[s] == INT_MAX) cout << "-1" << endl;
+    else cout << dp[s] << endl;
+}
+
+
+
+
